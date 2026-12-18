@@ -6,6 +6,29 @@ Data, labels and code for the paper:
 
 We compare five prompting strategies on three language models using 100 questions designed to induce hallucination. Every one of the 1,500 responses is labelled as **Correct**, **Hallucinated** or **Abstained**.
 
+## Results
+
+![Outcome of every response by model and prompting strategy](results/fig_outcomes.png)
+
+Counts out of 100 questions, shown as **Hallucinated / Correct / Abstained**. Bold marks a significant change in hallucination against the Naive prompt for that model (paired McNemar test, Holm-corrected across all 12 comparisons, p < 0.05).
+
+| Strategy | Llama 3.1 8B | Qwen2.5 7B | gpt-oss-120b |
+|---|---|---|---|
+| Naive | 21 / 50 / 29 | 35 / 65 / 0 | 31 / 65 / 4 |
+| Role-based | 21 / 66 / 13 | 36 / 64 / 0 | 24 / 73 / 3 |
+| Constraint | **3 / 24 / 73** | **8 / 20 / 72** | **12 / 49 / 39** |
+| Evidence | 18 / 65 / 17 | 36 / 63 / 1 | 18 / 62 / 20 |
+| Premise verif. | 28 / 68 / 4 | 27 / 72 / 1 | **15 / 84 / 1** |
+
+### Key findings
+
+- **Constraint-based prompting cut hallucination on every model**, from 21% to 3% on Llama, 35% to 8% on Qwen and 31% to 12% on gpt-oss-120b (Holm-corrected p ≤ 0.003). The cost was heavy abstention: 73%, 72% and 39% of answers became "I don't know", and correct answers fell on all three models.
+- **Premise verification was the only strategy that raised correct answers on all three models** (Llama 50 → 68, Qwen 65 → 72, gpt-oss-120b 65 → 84). On gpt-oss-120b it also halved hallucination, from 31% to 15% (p = 0.029). On the two 7–8B models its change in hallucination was not significant.
+- **Role-based and evidence-based prompts gave no significant reduction** after correction. Evidence-based prompts also produced fabricated or misattributed sources in 25, 14 and 31 responses on Llama, Qwen and gpt-oss-120b respectively.
+- **No strategy suits every goal.** Constraint prompting is the safest when a wrong answer costs more than no answer; premise verification gives the best accuracy on the largest model.
+
+All figures come from `results/table_main.csv` and `results/table_tests.csv`, which `code/analyse.py` regenerates from the labelled data.
+
 ## Contents
 
 | Path | What it is |
